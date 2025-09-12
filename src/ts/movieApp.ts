@@ -1,16 +1,28 @@
+import { movieSort } from "./functions";
 import { IMovie } from "./models/Movie";
 import { getData } from "./services/movieService";
 
 let movies: IMovie[] = [];
 
 export const init = () => {
-  let form = document.getElementById("searchForm") as HTMLFormElement;
-  form.addEventListener("submit", (e: SubmitEvent) => {
-    e.preventDefault();
-    handleSubmit();
+ const searchForm = (document.getElementById('searchForm') as HTMLFormElement).addEventListener('submit', (e: SubmitEvent) => {
+    e.preventDefault()
+    handleSubmit()
   });
-};
+  
+  const sortOrder = (document.getElementById('sortOrder') as HTMLSelectElement).addEventListener('change', () => {
+    const container = document.getElementById('movie-container') as HTMLDivElement
+    container.innerHTML = ''
 
+    const sortSelect = document.getElementById("sortOrder") as HTMLSelectElement;
+    const isDescending = sortSelect.value === "desc";
+
+    movies = movieSort([...movies], isDescending);
+
+    createHtml(movies, container)
+  })
+
+};
 export async function handleSubmit() {
   let searchText = (document.getElementById("searchText") as HTMLInputElement)
     .value;
@@ -24,6 +36,12 @@ export async function handleSubmit() {
     movies = await getData(searchText);
 
     if (movies.length > 0) {
+      const sortSelect = document.getElementById("sortOrder") as HTMLSelectElement;
+      movies = movieSort(movies, true);
+
+      const wantDesc = (document.getElementById('sortOrder') as HTMLSelectElement).value === "desc";
+      const invertedDesc = !wantDesc;
+      movies = movieSort([...movies], invertedDesc);
       createHtml(movies, container);
     } else {
       displayNoResult(container);
@@ -34,6 +52,7 @@ export async function handleSubmit() {
 }
 
 export const createHtml = (movies: IMovie[], container: HTMLDivElement) => {
+  
   for (let i = 0; i < movies.length; i++) {
     let movie = document.createElement("div");
     let title = document.createElement("h3");
@@ -50,6 +69,7 @@ export const createHtml = (movies: IMovie[], container: HTMLDivElement) => {
     container.appendChild(movie);
   }
 };
+console.log((document.getElementById('sortOrder') as HTMLSelectElement).value === 'desc');
 
 export const displayNoResult = (container: HTMLDivElement) => {
   let noMessage = document.createElement("p");
